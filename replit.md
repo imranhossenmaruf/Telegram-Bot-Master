@@ -1,5 +1,50 @@
 # Workspace
 
+## Telegram Bot (bot.py)
+
+A production-ready Telegram Bot built with Python (Pyrogram) + MongoDB (Motor).
+
+### Files
+- `bot.py` — All bot logic (single file as required)
+- `config.py` — All configuration and sensitive data loaded from environment secrets
+- `requirements.txt` — Python dependencies
+
+### Environment Secrets Required
+| Secret | Description |
+|---|---|
+| `BOT_TOKEN` | Telegram Bot Token from @BotFather |
+| `API_ID` | Telegram API ID from my.telegram.org |
+| `API_HASH` | Telegram API Hash from my.telegram.org |
+| `MONGO_URI` | MongoDB connection string |
+| `ADMIN_IDS` | Comma-separated admin user IDs |
+| `LOG_CHANNEL` | Numeric chat ID for log channel |
+| `FORCE_JOIN_CHANNELS` | Comma-separated channel usernames |
+| `UPDATE_CHANNEL_URL` | Telegram channel URL |
+| `COMMUNITY_URL` | Telegram community URL |
+
+### Features
+- /start with deep-link support (referral, video, task)
+- Referral + point system with milestone premium rewards
+- Mini task system (join channel / visit link / custom)
+- Daily bonus + streak system
+- Spin wheel with weighted random rewards
+- Premium system with point redemption
+- Payment + coupon code system
+- Video content with categories, spoiler, auto-delete
+- Multi-language (English + Bengali)
+- Force-join system
+- Full admin panel (/stats, /ban, /broadcast, /addtask, /addvideo, etc.)
+- Log channel integration
+- Background tasks (premium expiry, scheduled broadcasts)
+- Rate limiting + anti-spam + anti-fake-referral
+
+### Workflow
+- **Telegram Bot** — `python bot.py` (console output)
+
+---
+
+
+
 ## Overview
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
