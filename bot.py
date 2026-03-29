@@ -202,18 +202,30 @@ _mongo_uri = config.MONGO_URI
 if not (_mongo_uri.startswith("mongodb://") or _mongo_uri.startswith("mongodb+srv://")):
     logger.error(
         "MONGO_URI must start with 'mongodb://' or 'mongodb+srv://'. "
-        "Example: mongodb+srv://user:pass@cluster.mongodb.net/dbname"
+        "Example: mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/dbname"
     )
     raise SystemExit(1)
 
-mongo_client = motor.motor_asyncio.AsyncIOMotorClient(_mongo_uri)
-db = mongo_client[config.DB_NAME]
+# Collections are initialised lazily after DB connection is verified in main()
+mongo_client: motor.motor_asyncio.AsyncIOMotorClient = None  # type: ignore
+db = None
+users_col = None
+tasks_col = None
+videos_col = None
+coupons_col = None
+scheduled_col = None
 
-users_col = db["users"]
-tasks_col = db["tasks"]
-videos_col = db["videos"]
-coupons_col = db["coupons"]
-scheduled_col = db["scheduled_broadcasts"]
+
+def init_db():
+    """Connect to MongoDB and bind collection globals."""
+    global mongo_client, db, users_col, tasks_col, videos_col, coupons_col, scheduled_col
+    mongo_client = motor.motor_asyncio.AsyncIOMotorClient(_mongo_uri, serverSelectionTimeoutMS=10000)
+    db = mongo_client[config.DB_NAME]
+    users_col = db["users"]
+    tasks_col = db["tasks"]
+    videos_col = db["videos"]
+    coupons_col = db["coupons"]
+    scheduled_col = db["scheduled_broadcasts"]
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PYROGRAM CLIENT
@@ -1337,6 +1349,19 @@ async def ensure_indexes():
 # ═══════════════════════════════════════════════════════════════════════════════
 
 async def main():
+    # Connect to MongoDB first
+    init_db()
+    try:
+        await mongo_client.admin.command("ping")
+        logger.info("MongoDB connected successfully.")
+    except Exception as e:
+        logger.error(f"MongoDB connection failed: {e}")
+        logger.error(
+            "Check your MONGO_URI. For Atlas clusters the full hostname is required, e.g.:\n"
+            "  mongodb+srv://user:pass@cluster0.abc123.mongodb.net/?retryWrites=true&w=majority"
+        )
+        raise SystemExit(1)
+
     await ensure_indexes()
     # Launch background tasks
     asyncio.create_task(premium_expiry_checker())
